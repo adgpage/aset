@@ -3,7 +3,7 @@
 // ============================================================
 var APP_CONFIG = {
   id:         "aset",
-  nama:       "",
+  nama:       "ASET",
   subjudul:   "Sistem Manajemen Aset dan Inventaris",
   url:        "https://script.google.com/macros/s/AKfycbyEZefmSE2IOffE50VZdabSmzzlXH_Q00LxvKWgoxwznVL8_FUIqVDKfaxwzUZfMBKD8A/exec",            // GANTI dengan URL /exec aplikasi Aset
   warnaUtama: "#c88a0a",
@@ -23,5 +23,5 @@ var APP_CONFIG = {
 
   logoSplash: "icons/logo-splash.png",    // logo ASET (dengan teks) di layar pembuka
   manifestPc:  "",                        // kosong = ikon instal di PC sama dengan HP (logo ASET)
-  versi:      3
+  versi:      4
 };

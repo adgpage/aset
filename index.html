@@ -4,14 +4,12 @@
 <meta charset="utf-8">
 <title>NAMA APLIKASI</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#0b5ed7">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="NAMA APLIKASI">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
-<link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
-<link rel="shortcut icon" href="icons/favicon.ico">
+<link rel="icon" type="image/png" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <style>
   :root {
@@ -153,7 +151,7 @@
   var slowText = document.getElementById("slowText");
   var steps = [0,1,2].map(function (i) { return document.getElementById("s" + i); });
   var msgs = ["Menghubungkan ke server…", "Memuat aplikasi…", "Menyiapkan tampilan…"];
-  var f = null, t0 = 0, outer = false, finished = false, timers = [];
+  var f = null, t0 = 0, outer = false, finished = false, timers = [], currentUrl = APP_URL;
 
   function setStep(n) {
     steps.forEach(function (li, i) { li.className = i < n ? "ok" : (i === n ? "active" : ""); });
@@ -168,10 +166,11 @@
     f.setAttribute("allow", "camera; microphone; geolocation; clipboard-write; fullscreen");
     f.addEventListener("load", onOuterLoad);
     wrap.appendChild(f);
-    f.src = APP_URL;
+    f.src = currentUrl;
   }
 
-  function start() {
+  function start(u) {
+    if (u) currentUrl = u;
     finished = false; outer = false; t0 = Date.now(); clearTimers();
     splash.style.display = "flex";
     splash.classList.remove("hide", "done", "warn");
@@ -191,9 +190,19 @@
   }
 
   // Sinyal "siap" dari aplikasi (lihat catatan: skrip kecil di Index.html)
+  // Pastikan alamat tujuan masih aplikasi yang sama (hanya parameter ?p=... yang boleh berbeda)
+  function sameApp(u) {
+    try { var a = new URL(u), b = new URL(CFG.url); return a.origin === b.origin && a.pathname === b.pathname; }
+    catch (x) { return false; }
+  }
   window.addEventListener("message", function (e) {
-    var d = e.data;
-    if (d && d.simba === "ready") finish();
+    var d = e.data; if (!d) return;
+    if (d.simba === "ready") finish();
+    else if (d.simba === "navigate" && typeof d.url === "string" && sameApp(d.url)) {
+      // Aplikasi minta pindah halaman: muat di bingkai ini agar tetap berada di dalam shell
+      try { e.source.postMessage({ simba: "navigating" }, "*"); } catch (x) {}
+      start(d.url);
+    }
   });
 
   function finish() {
@@ -224,7 +233,7 @@
 
   window.addEventListener("online", function () { if (!finished) start(); });
   window.addEventListener("offline", function () { if (!finished) checkOnline(); });
-  document.getElementById("retry").addEventListener("click", start);
+  document.getElementById("retry").addEventListener("click", function () { start(); });
 
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("sw.js").catch(function () {});
